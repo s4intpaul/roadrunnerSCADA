@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fleet-console.local/contracts/telemetry.v1.schema.json",
+  "title": "Fleet telemetry envelope v1",
+  "type": "object",
+  "required": ["schema_version", "source", "generated_at", "fleet", "robots"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "source": { "enum": ["simulation", "ros2"] },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "fleet": {
+      "type": "object",
+      "required": ["robot_count", "healthy_count", "degraded_count", "offline_count", "average_battery_pct", "tasks_completed", "tasks_total"],
+      "properties": {
+        "robot_count": { "type": "integer", "minimum": 0 },
+        "healthy_count": { "type": "integer", "minimum": 0 },
+        "degraded_count": { "type": "integer", "minimum": 0 },
+        "offline_count": { "type": "integer", "minimum": 0 },
+        "average_battery_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "tasks_completed": { "type": "integer", "minimum": 0 },
+        "tasks_total": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "robots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["robot_id", "label", "capabilities", "state", "trust_state", "position", "velocity_mps", "battery_pct", "sensors", "actuators", "communication", "task"],
+        "properties": {
+          "robot_id": { "type": "string" },
+          "label": { "type": "string" },
+          "capabilities": { "type": "array", "items": { "enum": ["collection", "sorting", "transport", "charging"] }, "uniqueItems": true },
+          "state": { "enum": ["working", "idle", "charging", "degraded", "offline"] },
+          "trust_state": { "enum": ["healthy", "degraded", "quarantined", "offline"] },
+          "position": { "type": "object", "required": ["x", "y", "heading_rad"], "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "heading_rad": { "type": "number" } }, "additionalProperties": false },
+          "velocity_mps": { "type": "number", "minimum": 0 },
+          "battery_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "sensors": { "type": "object", "required": ["health_pct", "confidence_pct"], "properties": { "health_pct": { "type": "number", "minimum": 0, "maximum": 100 }, "confidence_pct": { "type": "number", "minimum": 0, "maximum": 100 } }, "additionalProperties": false },
+          "actuators": { "type": "object", "required": ["drive", "gripper"], "properties": { "drive": { "enum": ["nominal", "degraded", "offline"] }, "gripper": { "enum": ["nominal", "degraded", "offline"] } }, "additionalProperties": false },
+          "communication": { "type": "object", "required": ["connected", "latency_ms"], "properties": { "connected": { "type": "boolean" }, "latency_ms": { "type": ["number", "null"], "minimum": 0 } }, "additionalProperties": false },
+          "task": { "type": "object", "required": ["task_id", "kind", "progress_pct", "completed", "total"], "properties": { "task_id": { "type": ["string", "null"] }, "kind": { "enum": ["collection", "sorting", "charging", "standby"] }, "progress_pct": { "type": "number", "minimum": 0, "maximum": 100 }, "completed": { "type": "integer", "minimum": 0 }, "total": { "type": "integer", "minimum": 0 } }, "additionalProperties": false }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
